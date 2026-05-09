@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceUp — UI 목업</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #EFF6FF;
+  --primary-border: #BFDBFE;
+  --sidebar-bg: #0F172A;
+  --sidebar-hover: #1E293B;
+  --sidebar-active: #2563EB;
+  --bg: #F1F5F9;
+  --card: #FFFFFF;
+  --text: #0F172A;
+  --text-secondary: #64748B;
+  --text-light: #94A3B8;
+  --border: #E2E8F0;
+  --success: #10B981;
+  --success-light: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-light: #FFFBEB;
+  --danger: #EF4444;
+  --danger-light: #FEF2F2;
+  --purple: #7C3AED;
+  --purple-light: #F5F3FF;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+body { font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 56px; background: var(--sidebar-bg);
+  display: flex; align-items: center; padding: 0 24px; gap: 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+.logo { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+.logo-icon { width: 28px; height: 28px; background: var(--primary); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.topbar-divider { width: 1px; height: 24px; background: #334155; }
+.role-tabs { display: flex; gap: 4px; }
+.role-tab {
+  padding: 6px 16px; border-radius: 6px; border: none; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: #94A3B8; background: transparent;
+  transition: all .15s;
+}
+.role-tab:hover { background: var(--sidebar-hover); color: #CBD5E1; }
+.role-tab.active { background: var(--primary); color: #fff; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.user-badge { display: flex; align-items: center; gap: 8px; color: #CBD5E1; font-size: 13px; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.notif-btn { background: none; border: none; cursor: pointer; color: #94A3B8; font-size: 18px; position: relative; }
+.notif-badge { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; margin-top: 56px; min-height: calc(100vh - 56px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px; background: var(--sidebar-bg); flex-shrink: 0;
+  padding: 20px 12px; position: fixed; top: 56px; bottom: 0; overflow-y: auto;
+}
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-label { font-size: 10px; font-weight: 600; color: #475569; letter-spacing: .08em; text-transform: uppercase; padding: 0 8px; margin-bottom: 4px; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px;
+  color: #94A3B8; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all .15s; margin-bottom: 1px;
+}
+.sidebar-item:hover { background: var(--sidebar-hover); color: #CBD5E1; }
+.sidebar-item.active { background: var(--sidebar-active); color: #fff; }
+.sidebar-item .icon { font-size: 15px; width: 20px; text-align: center; }
+.sidebar-badge { margin-left: auto; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+.sidebar-badge.warn { background: var(--warning); }
+
+/* ── MAIN ── */
+.main { margin-left: 220px; flex: 1; padding: 28px 32px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 24px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+.page-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+
+/* ── CARD ── */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px; border: 1px solid var(--border); }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card-title-icon { font-size: 16px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom: 20px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: block; }
+.form-label span { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-light); margin-left: 4px; }
+.form-input, .form-textarea {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 10px 14px; font-size: 14px; color: var(--text); background: var(--card);
+  transition: border-color .15s; font-family: inherit; resize: vertical;
+}
+.form-input:focus, .form-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.form-textarea { min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── URGENCY SELECTOR ── */
+.urgency-group { display: flex; gap: 8px; }
+.urgency-btn {
+  flex: 1; padding: 10px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+  font-size: 13px; font-weight: 500; cursor: pointer; background: var(--card);
+  color: var(--text-secondary); transition: all .15s; text-align: center;
+}
+.urgency-btn:hover { border-color: var(--primary); color: var(--primary); }
+.urgency-btn.selected-urgent { border-color: var(--danger); background: var(--danger-light); color: var(--danger); font-weight: 600; }
+.urgency-btn.selected-month { border-color: var(--warning); background: var(--warning-light); color: #92400E; font-weight: 600; }
+.urgency-btn.selected-long { border-color: var(--success); background: var(--success-light); color: #065F46; font-weight: 600; }
+
+/* ── AI ASSIST ── */
+.ai-assist-box { background: var(--primary-light); border: 1.5px solid var(--primary-border); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
+.ai-assist-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.ai-badge { background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
+.ai-assist-label { font-size: 13px; font-weight: 600; color: var(--primary); }
+.ai-textarea { width: 100%; border: 1.5px solid var(--primary-border); border-radius: 8px; padding: 10px 14px; font-size: 14px; color: var(--text); background: #fff; resize: vertical; min-height: 70px; font-family: inherit; }
+.ai-textarea:focus { outline: none; border-color: var(--primary); }
+.ai-hint { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.ai-tone-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--warning); background: var(--warning-light); padding: 7px 12px; border-radius: 6px; margin-top: 8px; }
+
+/* ── SUMMARY CHIP ── */
+.summary-chip { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 7px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; }
+.summary-chip-label { font-size: 11px; font-weight: 700; color: #065F46; flex-shrink: 0; padding-top: 1px; }
+.summary-chip-text { font-size: 13px; color: #047857; line-height: 1.5; }
+
+/* ── REPORTING LINE ── */
+.line-members { display: flex; flex-wrap: wrap; gap: 8px; }
+.line-member { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 12px 5px 8px; font-size: 12px; }
+.line-member .av { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: #fff; }
+.line-member .name { font-weight: 600; }
+.line-member .role-txt { color: var(--text-secondary); }
+.line-member .remove { color: var(--text-light); cursor: pointer; margin-left: 2px; }
+.line-add-btn { display: flex; align-items: center; gap: 4px; background: none; border: 1.5px dashed var(--border); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--text-secondary); cursor: pointer; transition: all .15s; }
+.line-add-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger-outline { background: var(--danger-light); color: var(--danger); border: 1.5px solid #FECACA; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-ai { background: var(--primary-light); color: var(--primary); border: 1.5px solid var(--primary-border); }
+.btn-ai:hover { background: var(--primary); color: #fff; }
+.btn-voice { background: var(--purple-light); color: var(--purple); border: 1.5px solid #DDD6FE; }
+.btn-voice:hover { background: var(--purple); color: #fff; }
+.btn-voice.active { background: var(--purple); color: #fff; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+/* ── REPORT LIST ── */
+.report-list { display: flex; flex-direction: column; gap: 10px; }
+.report-item { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px 20px; cursor: pointer; transition: all .15s; }
+.report-item:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+.report-item.unread { border-left: 3px solid var(--primary); }
+.report-item.overdue { border-left: 3px solid var(--danger); }
+.report-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.report-title { font-size: 14px; font-weight: 600; flex: 1; }
+.urgency-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.urgency-tag.urgent { background: var(--danger-light); color: var(--danger); }
+.urgency-tag.month { background: var(--warning-light); color: #92400E; }
+.urgency-tag.long { background: var(--success-light); color: #065F46; }
+.report-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+.report-preview { font-size: 13px; color: var(--text-secondary); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.status-dot.unread { background: var(--primary); }
+.status-dot.read { background: var(--border); }
+.status-dot.replied { background: var(--success); }
+.time-left { color: var(--danger); font-weight: 600; }
+.time-ok { color: var(--text-secondary); }
+
+/* ── REPORT DETAIL ── */
+.detail-section { margin-bottom: 20px; }
+.detail-field { margin-bottom: 16px; }
+.detail-field-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+.detail-field-value { font-size: 14px; color: var(--text); line-height: 1.65; }
+.submitter-bar { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; }
+.submitter-name { font-size: 14px; font-weight: 600; }
+.submitter-role { font-size: 12px; color: var(--text-secondary); }
+.submitted-at { font-size: 12px; color: var(--text-secondary); margin-left: auto; }
+
+/* ── COMMENT LAYER ── */
+.comment-layer { background: #FAFAF9; border: 1.5px solid #E7E5E4; border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+.comment-layer-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.comment-layer-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; }
+.ai-summary-box { background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.ai-summary-title { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.ai-summary-lines { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.ai-summary-lines li { font-size: 13px; color: #1E3A8A; line-height: 1.5; padding-left: 14px; position: relative; }
+.ai-summary-lines li::before { content: '·'; position: absolute; left: 0; font-weight: 700; }
+.comment-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.comment-item:last-child { border-bottom: none; padding-bottom: 0; }
+.comment-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.comment-name { font-size: 13px; font-weight: 600; }
+.comment-role-tag { font-size: 11px; color: var(--text-secondary); }
+.comment-status { margin-left: auto; }
+.no-comment { font-size: 13px; color: var(--text-light); font-style: italic; }
+.comment-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+.comment-textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 80px; margin-top: 12px; }
+.comment-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+/* ── REACTION BAR ── */
+.reaction-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.reaction-btn { display: flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); font-size: 13px; cursor: pointer; transition: all .15s; }
+.reaction-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+.reaction-btn.reflected { background: var(--success-light); border-color: #6EE7B7; color: #065F46; font-weight: 600; }
+.tts-bar { display: flex; align-items: center; gap: 10px; background: var(--purple-light); border: 1.5px solid #DDD6FE; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px; }
+.tts-bar-text { flex: 1; }
+.tts-bar-title { font-size: 13px; font-weight: 600; color: var(--purple); }
+.tts-bar-hint { font-size: 12px; color: #6D28D9; margin-top: 2px; }
+.stt-bar { background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: var(--radius); padding: 14px 18px; margin-top: 12px; }
+.stt-bar-title { font-size: 13px; font-weight: 600; color: #065F46; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.stt-bar-hint { font-size: 12px; color: #047857; }
+.stt-result { background: #fff; border: 1px solid #BBF7D0; border-radius: 6px; padding: 10px 12px; margin-top: 10px; font-size: 13px; color: var(--text); display: none; }
+.stt-result.visible { display: block; }
+
+/* ── DASHBOARD ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.kpi-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+.kpi-change { font-size: 12px; font-weight: 600; margin-top: 4px; }
+.kpi-change.up { color: var(--danger); }
+.kpi-change.down { color: var(--success); }
+.kpi-change.good { color: var(--success); }
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+.top5-list { display: flex; flex-direction: column; gap: 10px; }
+.top5-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--bg); border-radius: 8px; cursor: pointer; transition: all .15s; border: 1.5px solid transparent; }
+.top5-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.top5-rank { font-size: 14px; font-weight: 800; color: var(--primary); min-width: 20px; }
+.top5-content { flex: 1; }
+.top5-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.top5-meta { font-size: 12px; color: var(--text-secondary); }
+.pending-list { display: flex; flex-direction: column; gap: 8px; }
+.pending-item { padding: 12px 14px; background: var(--danger-light); border-radius: 8px; border: 1px solid #FECACA; }
+.pending-item-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.pending-item-meta { font-size: 12px; color: var(--danger); }
+.noresponse-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--danger-light); color: var(--danger); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.mini-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.mini-bar-fill { height: 100%; border-radius: 3px; }
+.mini-bar-fill.primary { background: var(--primary); }
+.mini-bar-fill.success { background: var(--success); }
+.mini-bar-fill.warning { background: var(--warning); }
+
+/* ── ESCALATION BANNER ── */
+.escalation-banner { background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.escalation-icon { font-size: 20px; }
+.escalation-text { flex: 1; }
+.escalation-title { font-size: 13px; font-weight: 700; color: #92400E; }
+.escalation-sub { font-size: 12px; color: #B45309; margin-top: 2px; }
+
+/* ── SUBMISSION HISTORY ── */
+.history-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.history-item:last-child { border-bottom: none; }
+.history-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.history-content { flex: 1; }
+.history-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.history-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.history-status { font-size: 12px; font-weight: 600; text-align: right; }
+.status-reflected { color: var(--success); }
+.status-reviewing { color: var(--warning); }
+.status-pending { color: var(--text-secondary); }
+
+/* ── DIVIDER ── */
+.section-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ── UTILITIES ── */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.ml-auto { margin-left: auto; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+.text-secondary { color: var(--text-secondary); }
+.font-600 { font-weight: 600; }
+.mt-16 { margin-top: 16px; }
+.mt-8 { margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🎙</div>
+    VoiceUp
+  </div>
+  <div class="topbar-divider"></div>
+  <nav class="role-tabs">
+    <button class="role-tab active" onclick="switchRole('submitter')">👤 중간관리자</button>
+    <button class="role-tab" onclick="switchRole('reviewer')">🏢 임원</button>
+    <button class="role-tab" onclick="switchRole('receiver')">👑 결정권자</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="notif-btn" onclick="alert('알림: 미처리 보고 3건, 결정권자 피드백 1건')">
+      🔔
+      <span class="notif-badge"></span>
+    </button>
+    <div class="user-badge">
+      <div class="avatar" id="current-avatar" style="background:#2563EB;">홍</div>
+      <span id="current-user">홍길동 / 영업2팀장</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ══════════════ SUBMITTER (중간관리자) ══════════════ -->
+  <aside class="sidebar" id="sidebar-submitter">
+    <div class="sidebar-section">
+      <div class="sidebar-label">보고</div>
+      <div class="sidebar-item active" onclick="switchScreen('sub-write', this)">
+        <span class="icon">✏️</span> 보고 작성
+      </div>
+      <div class="sidebar-item" onclick="switchScreen('sub-history', this)">
+        <span class="icon">📋</span> 제출 내역
+        <span class="sidebar-badge">3</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">알림</div>
+      <div class="sidebar-item" onclick="switchScreen('sub-notif', this)">
+        <span class="icon">🔔</span> 알림
+        <span class="sidebar-badge">1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════ REVIEWER (임원) ══════════════ -->
+  <aside class="sidebar" id="sidebar-reviewer" style="display:none;">
+    <div class="sidebar-section">
+      <div class="sidebar-label">보고</div>
+      <div class="sidebar-item active" onclick="switchScreen('rev-list', this)">
+        <span class="icon">📥</span> 받은 보고
+        <span class="sidebar-badge warn">2</span>
+      </div>
+      <div class="sidebar-item" onclick="switchScreen('rev-commented', this)">
+        <span class="icon">💬</span> 내 코멘트
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">알림</div>
+      <div class="sidebar-item" onclick="switchScreen('rev-notif', this)">
+        <span class="icon">🔔</span> 알림
+        <span class="sidebar-badge">2</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════ RECEIVER (결정권자) ══════════════ -->
+  <aside class="sidebar" id="sidebar-receiver" style="display:none;">
+    <div class="sidebar-section">
+      <div class="sidebar-label">개요</div>
+      <div class="sidebar-item active" onclick="switchScreen('rec-dashboard', this)">
+        <span class="icon">📊</span> 대시보드
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">보고</div>
+      <div class="sidebar-item" onclick="switchScreen('rec-list', this)">
+        <span class="icon">📥</span> 보고 목록
+        <span class="sidebar-badge">5</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">분석</div>
+      <div class="sidebar-item" onclick="switchScreen('rec-health', this)">
+        <span class="icon">🩺</span> 조직 건강 지표
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ────────── 중간관리자: 보고 작성 ────────── -->
+    <div class="screen active" id="screen-sub-write">
+      <div class="page-header">
+        <div class="page-title">보고 작성</div>
+        <div class="page-subtitle">현장 의견을 구조화하여 결정권자에게 직접 전달합니다.</div>
+      </div>
+
+      <!-- AI 작성 보조 -->
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-icon">🤖</span>
+          AI 작성 보조 <span style="font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:4px;">자유롭게 메모하면 AI가 구조화합니다</span>
+        </div>
+        <div class="ai-assist-box">
+          <div class="ai-assist-header">
+            <span class="ai-badge">AI</span>
+            <span class="ai-assist-label">자유 메모 입력</span>
+          </div>
+          <textarea class="ai-textarea" id="ai-memo" placeholder="보고하고 싶은 내용을 자유롭게 적어주세요. 음성 메모 내용을 그대로 붙여넣어도 됩니다.&#10;&#10;예) 한국제조 계약이 또 늦어지고 있음. 저번에도 그랬는데 이번엔 담당자가 바뀌어서 더 복잡해짐. 빨리 대표님 레벨에서 한번 눌러줘야 할 것 같음...">한국제조 계약 갱신이 2주째 지연 중. 고객사 구매팀장 교체되면서 내부 결재 기준이 바뀐 것 같음. 5억 이상은 CFO 결재 필요하다고 함. 우리 계약이 12억이라 걸림. 이번 주 안에 대표이사 면담이나 계약 분리 방안 검토가 필요할 것 같고 경쟁사도 이미 접근하고 있어서 급함.</textarea>
+          <div class="ai-tone-hint">⚠️ "경쟁사도 접근 중"은 다소 주관적으로 읽힐 수 있습니다. 구체적 근거를 추가하면 더 설득력이 높아집니다.</div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-ai" onclick="runAI()">✨ AI로 양식 자동 정리</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 구조화 양식 -->
+      <div class="card" id="form-card">
+        <div class="card-title"><span class="card-title-icon">📝</span> 구조화 양식</div>
+
+        <!-- 제출자 (자동) -->
+        <div class="form-group">
+          <label class="form-label">제출자 <span>그룹웨어 계정에서 자동 연동</span></label>
+          <div class="submitter-bar" style="margin-bottom:0;">
+            <div class="avatar" style="background:#2563EB;width:36px;height:36px;font-size:14px;">홍</div>
+            <div>
+              <div class="submitter-name">홍길동</div>
+              <div class="submitter-role">영업2팀장 · 영업본부</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">현황 <span>지금 어떤 일이 벌어지고 있는가?</span></label>
+          <textarea class="form-textarea" id="f-situation">A급 고객사 (주)한국제조의 연간 서비스 계약 갱신 협상이 예상보다 2주 이상 지연되고 있습니다. 당초 4월 말 계약 완료 예정이었으나, 고객사 구매팀장 교체와 함께 내부 결재 기준이 변경(5억 이상 계약 CFO 결재 필요)되어 의사결정이 미뤄지고 있습니다.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">영향 <span>조직·고객·비즈니스에 미치는 영향은?</span></label>
+          <textarea class="form-textarea" id="f-impact">해당 계약은 연간 약 12억원 규모로, 3분기 매출 목표 달성에 직접적 영향을 줍니다. 추가 지연 시 경쟁사의 대안 제안 접근 가능성이 있으며, 계약 분기 내 미체결 시 연간 매출 인식 기준에도 영향이 생깁니다.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">원인 추정 <span>왜 이런 일이 생겼는가?</span></label>
+          <textarea class="form-textarea" id="f-cause" style="min-height:65px;">고객사 구매팀장 교체(3월)와 함께 예산 집행 기준이 강화되었습니다. 신임 팀장이 5억원 이상 계약에 CFO 사전 승인을 요구하는 정책을 도입한 것으로 파악됩니다.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">제안 <span>필요한 결정 또는 해결책은?</span></label>
+          <textarea class="form-textarea" id="f-suggestion" style="min-height:65px;">① 이번 주 내 대표이사 레벨 면담을 통해 고객사 CEO와 직접 소통하거나, ② 계약을 두 개로 분리(각 6억)하여 승인 절차를 우회하는 방안 검토를 요청드립니다.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">긴급도</label>
+          <div class="urgency-group">
+            <button class="urgency-btn selected-urgent" onclick="selectUrgency(this, 'urgent')">🔴 이번 주</button>
+            <button class="urgency-btn" onclick="selectUrgency(this, 'month')">🟡 이번 달</button>
+            <button class="urgency-btn" onclick="selectUrgency(this, 'long')">🟢 장기</button>
+          </div>
+        </div>
+
+        <!-- 핵심 요약 -->
+        <div class="summary-chip">
+          <span class="summary-chip-label">AI 요약</span>
+          <span class="summary-chip-text">A급 고객사 12억 계약 갱신 2주 지연 — 고객사 결재 기준 변경이 원인. 이번 주 대표이사 면담 또는 계약 분리 결정 필요.</span>
+        </div>
+
+        <!-- 보고라인 -->
+        <hr class="section-divider">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">보고라인 <span>조직도 자동 구성 · 추가·제외 가능</span></label>
+          <div class="line-members">
+            <div class="line-member">
+              <div class="av" style="background:#7C3AED;">김</div>
+              <span class="name">김철수</span>
+              <span class="role-txt">영업본부장</span>
+              <span class="remove" onclick="this.parentElement.remove()">✕</span>
+            </div>
+            <div class="line-member">
+              <div class="av" style="background:#0891B2;">박</div>
+              <span class="name">박영희</span>
+              <span class="role-txt">CFO</span>
+              <span class="remove" onclick="this.parentElement.remove()">✕</span>
+            </div>
+            <div class="line-member" style="border-color:#2563EB;background:var(--primary-light);">
+              <div class="av" style="background:#F59E0B;">이</div>
+              <span class="name">이준혁</span>
+              <span class="role-txt" style="color:var(--primary);">대표이사 ★</span>
+            </div>
+            <button class="line-add-btn" onclick="alert('조직도에서 멤버를 추가합니다.')">＋ 추가</button>
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top:20px;">
+          <button class="btn btn-secondary">임시 저장</button>
+          <button class="btn btn-primary" onclick="alert('보고가 제출되었습니다.\n보고라인 전원에게 동시 알림이 발송되었습니다.')">📤 제출하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 중간관리자: 제출 내역 ────────── -->
+    <div class="screen" id="screen-sub-history">
+      <div class="page-header">
+        <div class="page-title">제출 내역</div>
+        <div class="page-subtitle">내가 제출한 보고와 결정권자의 반응을 확인합니다.</div>
+      </div>
+      <div class="card">
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--success-light);">✅</div>
+          <div class="history-content">
+            <div class="history-title">A급 고객사 (주)한국제조 계약 갱신 지연 이슈</div>
+            <div class="history-meta">제출 2025-05-07 · 긴급 · 결정권자 반응 완료</div>
+          </div>
+          <div class="history-status status-reflected">반영됨</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--warning-light);">🔄</div>
+          <div class="history-content">
+            <div class="history-title">영업2팀 하반기 인력 충원 요청</div>
+            <div class="history-meta">제출 2025-04-28 · 이번 달 · 결정권자 검토 중</div>
+          </div>
+          <div class="history-status status-reviewing">검토 중</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--bg);">📋</div>
+          <div class="history-content">
+            <div class="history-title">신규 영업 채널 (온라인) 파일럿 제안</div>
+            <div class="history-meta">제출 2025-04-10 · 장기 · 미응답</div>
+          </div>
+          <div class="history-status status-pending">미응답</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 중간관리자: 알림 ────────── -->
+    <div class="screen" id="screen-sub-notif">
+      <div class="page-header"><div class="page-title">알림</div></div>
+      <div class="card">
+        <div class="history-item">
+          <div class="history-icon" style="background:#FEF9C3;">💬</div>
+          <div class="history-content">
+            <div class="history-title">결정권자 이준혁 대표이사가 피드백을 남겼습니다</div>
+            <div class="history-meta">한국제조 계약 갱신 건 · 5분 전</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="switchRole('receiver');setTimeout(()=>switchScreen('rec-detail',null),100)">보기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 임원: 받은 보고 목록 ────────── -->
+    <div class="screen" id="screen-rev-list">
+      <div class="page-header">
+        <div class="page-title">받은 보고</div>
+        <div class="page-subtitle">48시간 내 코멘트를 달아주세요. 미응답은 결정권자에게 표시됩니다.</div>
+      </div>
+      <div class="escalation-banner">
+        <span class="escalation-icon">⏰</span>
+        <div class="escalation-text">
+          <div class="escalation-title">코멘트 기한 임박 — 1건</div>
+          <div class="escalation-sub">한국제조 계약 건: 잔여 시간 11시간 23분</div>
+        </div>
+        <button class="btn btn-sm" style="background:#FED7AA;color:#92400E;border:none;" onclick="switchScreen('rev-detail', null)">바로 가기</button>
+      </div>
+      <div class="report-list">
+        <div class="report-item unread" onclick="switchScreen('rev-detail', null)">
+          <div class="report-header">
+            <div class="report-title">A급 고객사 (주)한국제조 계약 갱신 지연 이슈</div>
+            <span class="urgency-tag urgent">이번 주</span>
+          </div>
+          <div class="report-meta">
+            <span class="status-dot unread"></span>
+            <span>홍길동 / 영업2팀장</span>
+            <span>·</span>
+            <span>2025-05-07 09:22</span>
+            <span class="time-left">· 잔여 11h 23m</span>
+          </div>
+          <div class="report-preview">A급 고객사 (주)한국제조의 연간 서비스 계약 갱신 협상이 예상보다 2주 이상 지연되고 있습니다...</div>
+        </div>
+        <div class="report-item" onclick="alert('보고 상세 보기')">
+          <div class="report-header">
+            <div class="report-title">영업2팀 하반기 인력 충원 요청</div>
+            <span class="urgency-tag month">이번 달</span>
+          </div>
+          <div class="report-meta">
+            <span class="status-dot read"></span>
+            <span>홍길동 / 영업2팀장</span>
+            <span>·</span>
+            <span>2025-04-28 14:05</span>
+            <span class="time-ok">· 코멘트 완료</span>
+          </div>
+          <div class="report-preview">하반기 영업 목표 달성을 위해 2명의 신규 인력 충원이 필요합니다...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 임원: 보고 상세 + 코멘트 ────────── -->
+    <div class="screen" id="screen-rev-detail">
+      <div class="page-header flex items-center gap-8">
+        <button class="btn btn-sm btn-secondary" onclick="switchScreen('rev-list',null)">← 목록</button>
+        <div>
+          <div class="page-title">A급 고객사 (주)한국제조 계약 갱신 지연 이슈</div>
+          <div class="page-subtitle">코멘트를 달아 결정권자의 판단을 보완해주세요. 원문은 수정할 수 없습니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="submitter-bar">
+          <div class="avatar" style="background:#2563EB;width:36px;height:36px;font-size:14px;">홍</div>
+          <div>
+            <div class="submitter-name">홍길동</div>
+            <div class="submitter-role">영업2팀장 · 영업본부</div>
+          </div>
+          <span class="urgency-tag urgent" style="margin-left:8px;">이번 주</span>
+          <div class="submitted-at">2025-05-07 09:22</div>
+        </div>
+
+        <div class="detail-field">
+          <div class="detail-field-label">현황</div>
+          <div class="detail-field-value">A급 고객사 (주)한국제조의 연간 서비스 계약 갱신 협상이 예상보다 2주 이상 지연되고 있습니다. 당초 4월 말 계약 완료 예정이었으나, 고객사 구매팀장 교체와 함께 내부 결재 기준이 변경(5억 이상 계약 CFO 결재 필요)되어 의사결정이 미뤄지고 있습니다.</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">영향</div>
+          <div class="detail-field-value">해당 계약은 연간 약 12억원 규모로, 3분기 매출 목표 달성에 직접적 영향을 줍니다. 추가 지연 시 경쟁사의 대안 제안 접근 가능성이 있으며, 계약 분기 내 미체결 시 연간 매출 인식 기준에도 영향이 생깁니다.</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">원인 추정</div>
+          <div class="detail-field-value">고객사 구매팀장 교체(3월)와 함께 예산 집행 기준이 강화되었습니다. 신임 팀장이 5억원 이상 계약에 CFO 사전 승인을 요구하는 정책을 도입한 것으로 파악됩니다.</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">제안</div>
+          <div class="detail-field-value">① 이번 주 내 대표이사 레벨 면담을 통해 고객사 CEO와 직접 소통하거나, ② 계약을 두 개로 분리(각 6억)하여 승인 절차를 우회하는 방안 검토를 요청드립니다.</div>
+        </div>
+      </div>
+
+      <!-- 코멘트 작성 -->
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">💬</span> 내 코멘트 달기</div>
+        <p class="text-sm text-secondary" style="margin-bottom:12px;">원문을 수정하거나 차단할 수 없습니다. 컨텍스트 보완 코멘트만 작성 가능합니다.</p>
+        <textarea class="comment-textarea" placeholder="결정권자가 더 잘 판단할 수 있도록 현장 배경, 추가 정보, 또는 코멘트를 작성해주세요.">해당 고객사의 CFO는 지난 분기 저와 직접 안면이 있습니다. 대표이사 면담 전 제가 사전 연락을 취하는 것이 효과적일 것 같습니다. 계약 분리 방안도 타당하나, 분리 시 약관 재검토가 필요합니다.</textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-secondary btn-sm">취소</button>
+          <button class="btn btn-primary btn-sm" onclick="alert('코멘트가 저장되었습니다.\n결정권자에게 알림이 발송됩니다.')">코멘트 저장</button>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--danger);">⏰ 코멘트 기한: 2025-05-09 09:22 (잔여 11시간 23분)</div>
+      </div>
+    </div>
+
+    <!-- ────────── 임원: 내 코멘트 ────────── -->
+    <div class="screen" id="screen-rev-commented">
+      <div class="page-header"><div class="page-title">내 코멘트</div></div>
+      <div class="card">
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--success-light);">✅</div>
+          <div class="history-content">
+            <div class="history-title">영업2팀 하반기 인력 충원 요청</div>
+            <div class="history-meta">코멘트 완료 · 2025-04-29</div>
+          </div>
+          <span class="text-xs text-secondary">결정권자 확인 완료</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 임원: 알림 ────────── -->
+    <div class="screen" id="screen-rev-notif">
+      <div class="page-header"><div class="page-title">알림</div></div>
+      <div class="card">
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--danger-light);">⏰</div>
+          <div class="history-content">
+            <div class="history-title">코멘트 기한 임박 — 한국제조 계약 건</div>
+            <div class="history-meta">잔여 11시간 23분 · 미응답 시 결정권자에게 "미응답"으로 표시됩니다</div>
+          </div>
+          <button class="btn btn-sm btn-danger-outline" onclick="switchScreen('rev-detail',null)">바로 가기</button>
+        </div>
+        <div class="history-item">
+          <div class="history-icon" style="background:var(--primary-light);">📥</div>
+          <div class="history-content">
+            <div class="history-title">새 보고 수신 — 홍길동 영업2팀장</div>
+            <div class="history-meta">A급 고객사 계약 갱신 건 · 2025-05-07 09:22</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 결정권자: 대시보드 ────────── -->
+    <div class="screen" id="screen-rec-dashboard">
+      <div class="page-header">
+        <div class="page-title">대시보드</div>
+        <div class="page-subtitle">이번 주 현장 신호 요약 · 2025-05-05 ~ 2025-05-09</div>
+      </div>
+
+      <div class="escalation-banner">
+        <span class="escalation-icon">🔔</span>
+        <div class="escalation-text">
+          <div class="escalation-title">미처리 보고 5건 — 72시간 내 반응이 필요합니다</div>
+          <div class="escalation-sub">2건은 긴급(이번 주) 분류입니다. 음성 브리핑으로 들으시겠습니까?</div>
+        </div>
+        <button class="btn btn-voice btn-sm" onclick="alert('🔊 음성 브리핑을 시작합니다.\n\n이번 주 미처리 보고 5건입니다.\n1위. 영업본부 한국제조 계약 갱신 지연, 12억 리스크...')">🎙 브리핑 듣기</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">미처리 보고</div>
+          <div class="kpi-value" style="color:var(--danger);">5</div>
+          <div class="kpi-sub">이번 주 신규 3건 포함</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">이번 달 제출</div>
+          <div class="kpi-value">18</div>
+          <div class="kpi-sub">팀장급 38% 참여</div>
+          <div class="kpi-change good">↑ 지난달 대비 +4</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">반영률</div>
+          <div class="kpi-value">34<span style="font-size:18px;">%</span></div>
+          <div class="kpi-sub">목표 30% 초과 달성</div>
+          <div class="kpi-change good">↑ +6%p</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">내 응답율</div>
+          <div class="kpi-value" style="color:var(--warning);">62<span style="font-size:18px;">%</span></div>
+          <div class="kpi-sub">목표 80% 미달</div>
+          <div class="kpi-change up">↓ -8%p</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">📌</span> 이번 주 Top 5 현장 신호</div>
+          <div class="top5-list">
+            <div class="top5-item" onclick="switchScreen('rec-detail', null)">
+              <div class="top5-rank">#1</div>
+              <div class="top5-content">
+                <div class="top5-title">A급 고객사 (주)한국제조 계약 갱신 지연 — 12억 리스크</div>
+                <div class="top5-meta">홍길동 / 영업2팀장 · <span style="color:var(--danger);font-weight:600;">이번 주 긴급</span> · 임원 코멘트 2건</div>
+              </div>
+              <span class="urgency-tag urgent">긴급</span>
+            </div>
+            <div class="top5-item" onclick="alert('보고 상세')">
+              <div class="top5-rank">#2</div>
+              <div class="top5-content">
+                <div class="top5-title">제조라인 B구역 설비 과부하 — 이번 달 교체 필요</div>
+                <div class="top5-meta">이민호 / 생산2팀장 · 이번 달 · 임원 코멘트 1건</div>
+              </div>
+              <span class="urgency-tag month">이번 달</span>
+            </div>
+            <div class="top5-item" onclick="alert('보고 상세')">
+              <div class="top5-rank">#3</div>
+              <div class="top5-content">
+                <div class="top5-title">물류 협력사 단가 재협상 요청 — 원가율 영향</div>
+                <div class="top5-meta">김수정 / 구매팀장 · 이번 달 · 임원 미응답 1건</div>
+              </div>
+              <span class="urgency-tag month">이번 달</span>
+            </div>
+            <div class="top5-item" onclick="alert('보고 상세')">
+              <div class="top5-rank">#4</div>
+              <div class="top5-content">
+                <div class="top5-title">영업2팀 하반기 인력 2명 충원 요청</div>
+                <div class="top5-meta">홍길동 / 영업2팀장 · 이번 달 · 검토 중</div>
+              </div>
+              <span class="urgency-tag month">이번 달</span>
+            </div>
+            <div class="top5-item" onclick="alert('보고 상세')">
+              <div class="top5-rank">#5</div>
+              <div class="top5-content">
+                <div class="top5-title">온라인 영업 채널 파일럿 제안</div>
+                <div class="top5-meta">홍길동 / 영업2팀장 · 장기 · 임원 코멘트 없음</div>
+              </div>
+              <span class="urgency-tag long">장기</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">⚠️</span> 미응답 임원</div>
+            <div class="pending-list">
+              <div class="pending-item">
+                <div class="pending-item-title">물류 협력사 단가 재협상 건</div>
+                <div class="pending-item-meta">COO 정대현 · 52시간 경과 (기한 초과)</div>
+              </div>
+            </div>
+            <p class="text-xs text-secondary" style="margin-top:10px;">미응답 기록은 조직 건강 지표에 반영됩니다.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">📈</span> 부서별 참여율</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div class="flex items-center gap-8" style="margin-bottom:4px;">
+                  <span class="text-xs font-600">영업본부</span>
+                  <span class="text-xs text-secondary ml-auto">52%</span>
+                </div>
+                <div class="mini-bar"><div class="mini-bar-fill primary" style="width:52%;"></div></div>
+              </div>
+              <div>
+                <div class="flex items-center gap-8" style="margin-bottom:4px;">
+                  <span class="text-xs font-600">생산본부</span>
+                  <span class="text-xs text-secondary ml-auto">38%</span>
+                </div>
+                <div class="mini-bar"><div class="mini-bar-fill warning" style="width:38%;"></div></div>
+              </div>
+              <div>
+                <div class="flex items-center gap-8" style="margin-bottom:4px;">
+                  <span class="text-xs font-600">경영지원</span>
+                  <span class="text-xs text-secondary ml-auto">29%</span>
+                </div>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:29%;background:var(--text-light);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 결정권자: 보고 목록 ────────── -->
+    <div class="screen" id="screen-rec-list">
+      <div class="page-header">
+        <div class="page-title">보고 목록</div>
+        <div class="page-subtitle">72시간 내 반응 또는 위임 처리를 해주세요.</div>
+      </div>
+      <div class="report-list">
+        <div class="report-item unread" onclick="switchScreen('rec-detail', null)">
+          <div class="report-header">
+            <div class="report-title">A급 고객사 (주)한국제조 계약 갱신 지연 이슈</div>
+            <span class="urgency-tag urgent">긴급</span>
+          </div>
+          <div class="report-meta">
+            <span class="status-dot unread"></span>
+            <span>홍길동 / 영업2팀장</span>
+            <span>·</span>
+            <span>2025-05-07</span>
+            <span class="time-left">· 잔여 47h</span>
+            <span style="margin-left:auto;" class="text-xs">임원 코멘트 2건</span>
+          </div>
+          <div class="report-preview">A급 고객사 (주)한국제조의 연간 12억 계약 갱신이 2주 지연 중. 이번 주 결정 필요.</div>
+        </div>
+        <div class="report-item" onclick="alert('보고 상세')">
+          <div class="report-header">
+            <div class="report-title">제조라인 B구역 설비 과부하 — 교체 필요</div>
+            <span class="urgency-tag month">이번 달</span>
+          </div>
+          <div class="report-meta">
+            <span class="status-dot read"></span>
+            <span>이민호 / 생산2팀장</span>
+            <span>·</span>
+            <span>2025-05-06</span>
+            <span class="time-ok">· 잔여 71h</span>
+            <span style="margin-left:auto;" class="text-xs">임원 코멘트 1건</span>
+          </div>
+        </div>
+        <div class="report-item overdue" onclick="alert('보고 상세')">
+          <div class="report-header">
+            <div class="report-title">물류 협력사 단가 재협상 요청</div>
+            <span class="urgency-tag month">이번 달</span>
+          </div>
+          <div class="report-meta">
+            <span class="status-dot unread"></span>
+            <span>김수정 / 구매팀장</span>
+            <span>·</span>
+            <span>2025-05-04</span>
+            <span class="time-left">· 응답 기한 초과</span>
+            <span style="margin-left:auto;" class="noresponse-badge">⚠ COO 미응답</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 결정권자: 보고 상세 ────────── -->
+    <div class="screen" id="screen-rec-detail">
+      <div class="page-header flex items-center gap-8">
+        <button class="btn btn-sm btn-secondary" onclick="switchScreen('rec-list',null)">← 목록</button>
+        <div>
+          <div class="page-title">A급 고객사 (주)한국제조 계약 갱신 지연 이슈</div>
+          <div class="page-subtitle">홍길동 / 영업2팀장 · 2025-05-07 09:22 · <span style="color:var(--danger);font-weight:600;">이번 주 긴급</span></div>
+        </div>
+      </div>
+
+      <!-- TTS 바 -->
+      <div class="tts-bar">
+        <span style="font-size:24px;">🎧</span>
+        <div class="tts-bar-text">
+          <div class="tts-bar-title">음성으로 듣기 (TTS)</div>
+          <div class="tts-bar-hint">이동 중에도 보고 내용을 들을 수 있습니다. AI 요약본 또는 원문 선택 가능.</div>
+        </div>
+        <button class="btn btn-voice btn-sm" id="tts-btn" onclick="toggleTTS()">▶ AI 요약 재생</button>
+        <button class="btn btn-secondary btn-sm" onclick="alert('원문 전체를 음성으로 재생합니다...')">원문 재생</button>
+      </div>
+
+      <!-- 원문 -->
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">📄</span> 원문</div>
+        <div class="submitter-bar">
+          <div class="avatar" style="background:#2563EB;width:36px;height:36px;font-size:14px;">홍</div>
+          <div>
+            <div class="submitter-name">홍길동</div>
+            <div class="submitter-role">영업2팀장 · 영업본부</div>
+          </div>
+          <div class="submitted-at">2025-05-07 09:22</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">현황</div>
+          <div class="detail-field-value">A급 고객사 (주)한국제조의 연간 서비스 계약 갱신 협상이 예상보다 2주 이상 지연되고 있습니다. 당초 4월 말 계약 완료 예정이었으나, 고객사 구매팀장 교체와 함께 내부 결재 기준이 변경(5억 이상 계약 CFO 결재 필요)되어 의사결정이 미뤄지고 있습니다.</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">영향</div>
+          <div class="detail-field-value">해당 계약은 연간 약 12억원 규모로, 3분기 매출 목표 달성에 직접적 영향을 줍니다. 추가 지연 시 경쟁사의 대안 제안 접근 가능성이 있으며, 계약 분기 내 미체결 시 연간 매출 인식 기준에도 영향이 생깁니다.</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">원인 추정</div>
+          <div class="detail-field-value">고객사 구매팀장 교체(3월)와 함께 예산 집행 기준이 강화되었습니다. 신임 팀장이 5억원 이상 계약에 CFO 사전 승인을 요구하는 정책을 도입한 것으로 파악됩니다.</div>
+        </div>
+        <div class="detail-field" style="margin-bottom:0;">
+          <div class="detail-field-label">제안</div>
+          <div class="detail-field-value">① 이번 주 내 대표이사 레벨 면담을 통해 고객사 CEO와 직접 소통하거나, ② 계약을 두 개로 분리(각 6억)하여 승인 절차를 우회하는 방안 검토를 요청드립니다.</div>
+        </div>
+      </div>
+
+      <!-- 보고라인 코멘트 AI 요약 -->
+      <div class="comment-layer">
+        <div class="comment-layer-header">
+          <span style="font-size:16px;">💬</span>
+          <div class="comment-layer-label">보고라인 코멘트</div>
+          <span class="text-xs text-secondary" style="margin-left:4px;">임원은 원문을 수정·차단할 수 없습니다</span>
+        </div>
+
+        <div class="ai-summary-box">
+          <div class="ai-summary-title">🤖 AI 요약 — 보고라인 코멘트 3줄 정리</div>
+          <ul class="ai-summary-lines">
+            <li>영업본부장 김철수: 고객사 CFO와 직접 연락 채널 보유. 대표이사 면담 전 사전 접촉이 효과적일 것으로 판단.</li>
+            <li>CFO 박영희: 12억 지연 시 3분기 현금흐름 영향 있음. 빠른 결정 권고. 계약 분리 시 세금계산서 발행 일정 확인 필요.</li>
+          </ul>
+        </div>
+
+        <div class="comment-item">
+          <div class="comment-meta">
+            <div class="avatar" style="background:#7C3AED;width:28px;height:28px;font-size:12px;">김</div>
+            <span class="comment-name">김철수</span>
+            <span class="comment-role-tag">영업본부장</span>
+            <span class="comment-status"><span style="color:var(--success);font-size:12px;font-weight:600;">✓ 코멘트 완료</span></span>
+          </div>
+          <div class="comment-text">해당 고객사의 CFO는 지난 분기 저와 직접 안면이 있습니다. 대표이사 면담 전 제가 사전 연락을 취하는 것이 효과적일 것 같습니다. 계약 분리 방안도 타당하나, 분리 시 약관 재검토가 필요합니다.</div>
+        </div>
+        <div class="comment-item">
+          <div class="comment-meta">
+            <div class="avatar" style="background:#0891B2;width:28px;height:28px;font-size:12px;">박</div>
+            <span class="comment-name">박영희</span>
+            <span class="comment-role-tag">CFO</span>
+            <span class="comment-status"><span style="color:var(--success);font-size:12px;font-weight:600;">✓ 코멘트 완료</span></span>
+          </div>
+          <div class="comment-text">12억 계약 지연 시 3분기 현금흐름에 영향이 있습니다. 빠른 결정이 필요합니다. 계약 분리 시 세금계산서 발행 일정도 확인 필요합니다.</div>
+        </div>
+      </div>
+
+      <!-- 반응 -->
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">✅</span> 결정권자 반응</div>
+        <div class="reaction-bar" style="margin-bottom:16px;">
+          <button class="reaction-btn" onclick="this.classList.toggle('reflected');this.textContent=this.classList.contains('reflected')?'✅ 반영됨':'👍 공감'">👍 공감</button>
+          <button class="reaction-btn" onclick="this.style.background='var(--success-light)';this.style.borderColor='#6EE7B7';this.style.color='#065F46'">🎯 중요</button>
+          <button class="reaction-btn reflected" onclick="this.classList.toggle('reflected')">✅ 이 의견이 반영됐습니다</button>
+          <button class="reaction-btn" onclick="alert('위임 처리: 영업본부장에게 후속 조치 위임')">↗ 위임</button>
+        </div>
+
+        <!-- STT 피드백 -->
+        <div class="stt-bar">
+          <div class="stt-bar-title">🎙 음성으로 피드백 남기기 (STT)</div>
+          <div class="stt-bar-hint">말씀하시면 텍스트로 변환되어 제출자에게 자동 전달됩니다.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-success btn-sm" id="stt-btn" onclick="toggleSTT()">🎙 녹음 시작</button>
+            <span class="text-xs text-secondary" id="stt-status">버튼을 눌러 음성 피드백을 시작하세요</span>
+          </div>
+          <div class="stt-result" id="stt-result">
+            "김 본부장 말씀대로 CFO 사전 접촉이 먼저인 것 같습니다. 이번 주 금요일 전으로 진행 상황 업데이트 부탁드립니다. 계약 분리 방안은 법무팀 검토 후 결정하겠습니다."
+          </div>
+          <div style="margin-top:8px;display:none;gap:8px;" id="stt-actions">
+            <button class="btn btn-primary btn-sm" onclick="alert('피드백이 홍길동 팀장에게 전달되었습니다.\n알림이 발송되었습니다.')">📤 전달하기</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('stt-result').style.display='none';document.getElementById('stt-actions').style.display='none';">다시 녹음</button>
+          </div>
+        </div>
+
+        <!-- 텍스트 피드백 -->
+        <div style="margin-top:16px;">
+          <div class="form-label">또는 텍스트로 직접 작성</div>
+          <textarea class="form-textarea" placeholder="피드백을 입력하세요..." style="min-height:70px;"></textarea>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary btn-sm" onclick="alert('피드백이 전달되었습니다.')">전달하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── 결정권자: 조직 건강 지표 ────────── -->
+    <div class="screen" id="screen-rec-health">
+      <div class="page-header">
+        <div class="page-title">조직 건강 지표</div>
+        <div class="page-subtitle">어느 팀·부서에서 어떤 유형의 이슈가 반복되는지 확인합니다.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="card-title">📊 월간 제출 추이</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">2월</span><span class="text-xs text-secondary ml-auto">9건</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:45%;background:#94A3B8;"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">3월</span><span class="text-xs text-secondary ml-auto">12건</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:60%;background:#94A3B8;"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">4월</span><span class="text-xs text-secondary ml-auto">14건</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill warning" style="width:70%;"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">5월 (진행)</span><span class="text-xs text-secondary ml-auto">18건</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill primary" style="width:90%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚠️ 임원 미응답률 추이</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">COO 정대현</span><span class="text-xs" style="color:var(--danger);margin-left:auto;font-weight:600;">32% 미응답</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:32%;background:var(--danger);"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">CTO 최기훈</span><span class="text-xs" style="color:var(--warning);margin-left:auto;font-weight:600;">18% 미응답</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill warning" style="width:18%;"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">CFO 박영희</span><span class="text-xs" style="color:var(--success);margin-left:auto;font-weight:600;">5% 미응답</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill success" style="width:5%;"></div></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-8" style="margin-bottom:4px;"><span class="text-xs font-600">영업본부장 김철수</span><span class="text-xs" style="color:var(--success);margin-left:auto;font-weight:600;">8% 미응답</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill success" style="width:8%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="grid-column:1/-1;">
+          <div class="card-title">🔁 반복 이슈 유형 (최근 3개월)</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div style="background:var(--danger-light);border:1px solid #FECACA;border-radius:8px;padding:12px 16px;text-align:center;flex:1;">
+              <div style="font-size:22px;font-weight:800;color:var(--danger);">6</div>
+              <div style="font-size:12px;color:var(--danger);font-weight:600;">영업·계약 지연</div>
+            </div>
+            <div style="background:var(--warning-light);border:1px solid #FDE68A;border-radius:8px;padding:12px 16px;text-align:center;flex:1;">
+              <div style="font-size:22px;font-weight:800;color:#92400E;">4</div>
+              <div style="font-size:12px;color:#92400E;font-weight:600;">인력·채용</div>
+            </div>
+            <div style="background:var(--primary-light);border:1px solid var(--primary-border);border-radius:8px;padding:12px 16px;text-align:center;flex:1;">
+              <div style="font-size:22px;font-weight:800;color:var(--primary);">4</div>
+              <div style="font-size:12px;color:var(--primary);font-weight:600;">설비·운영</div>
+            </div>
+            <div style="background:var(--success-light);border:1px solid #BBF7D0;border-radius:8px;padding:12px 16px;text-align:center;flex:1;">
+              <div style="font-size:22px;font-weight:800;color:#065F46;">3</div>
+              <div style="font-size:12px;color:#065F46;font-weight:600;">예산·비용</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-align:center;flex:1;">
+              <div style="font-size:22px;font-weight:800;color:var(--text-secondary);">1</div>
+              <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">기타</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── ROLE SWITCHING ──
+const roles = ['submitter', 'reviewer', 'receiver'];
+const roleUsers = {
+  submitter: { name: '홍길동 / 영업2팀장', initial: '홍', color: '#2563EB' },
+  reviewer: { name: '김철수 / 영업본부장', initial: '김', color: '#7C3AED' },
+  receiver: { name: '이준혁 / 대표이사', initial: '이', color: '#F59E0B' },
+};
+const roleDefaultScreens = {
+  submitter: 'sub-write',
+  reviewer: 'rev-list',
+  receiver: 'rec-dashboard',
+};
+
+function switchRole(role) {
+  // Update role tabs
+  document.querySelectorAll('.role-tab').forEach((t, i) => t.classList.toggle('active', roles[i] === role));
+
+  // Update sidebars
+  roles.forEach(r => {
+    const sb = document.getElementById('sidebar-' + r);
+    if (sb) sb.style.display = r === role ? '' : 'none';
+    // reset active sidebar items
+    if (r === role && sb) {
+      sb.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      const first = sb.querySelector('.sidebar-item');
+      if (first) first.classList.add('active');
+    }
+  });
+
+  // Update user badge
+  const u = roleUsers[role];
+  document.getElementById('current-user').textContent = u.name;
+  const av = document.getElementById('current-avatar');
+  av.textContent = u.initial;
+  av.style.background = u.color;
+
+  // Switch to default screen
+  switchScreen(roleDefaultScreens[role], null);
+}
+
+// ── SCREEN SWITCHING ──
+function switchScreen(screenId, clickedItem) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + screenId);
+  if (target) target.classList.add('active');
+
+  // Update sidebar active state
+  if (clickedItem) {
+    const sidebar = clickedItem.closest('.sidebar');
+    if (sidebar) {
+      sidebar.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      clickedItem.classList.add('active');
+    }
+  }
+}
+
+// ── AI ASSIST ──
+function runAI() {
+  const memo = document.getElementById('ai-memo').value;
+  if (!memo.trim()) { alert('메모를 입력해주세요.'); return; }
+  const btn = event.target;
+  btn.textContent = '✨ 정리 중...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✨ AI로 양식 자동 정리';
+    btn.disabled = false;
+    document.getElementById('f-situation').value = 'A급 고객사 (주)한국제조의 연간 서비스 계약 갱신 협상이 예상보다 2주 이상 지연되고 있습니다. 당초 4월 말 계약 완료 예정이었으나, 고객사 구매팀장 교체와 함께 내부 결재 기준이 변경(5억 이상 계약 CFO 결재 필요)되어 의사결정이 미뤄지고 있습니다.';
+    document.getElementById('f-impact').value = '해당 계약은 연간 약 12억원 규모로, 3분기 매출 목표 달성에 직접적 영향을 줍니다. 추가 지연 시 경쟁사의 대안 제안 접근 가능성이 있습니다.';
+    document.getElementById('f-cause').value = '고객사 구매팀장 교체(3월)와 함께 예산 집행 기준이 강화되었습니다. 신임 팀장이 5억원 이상 계약에 CFO 사전 승인을 요구하는 정책을 도입한 것으로 파악됩니다.';
+    document.getElementById('f-suggestion').value = '① 이번 주 내 대표이사 레벨 면담을 통해 고객사 CEO와 직접 소통하거나, ② 계약을 두 개로 분리(각 6억)하여 승인 절차를 우회하는 방안 검토를 요청드립니다.';
+    document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+  }, 1200);
+}
+
+// ── URGENCY SELECTOR ──
+function selectUrgency(btn, type) {
+  document.querySelectorAll('.urgency-btn').forEach(b => b.className = 'urgency-btn');
+  btn.classList.add('selected-' + type);
+}
+
+// ── TTS ──
+let ttsPlaying = false;
+function toggleTTS() {
+  const btn = document.getElementById('tts-btn');
+  ttsPlaying = !ttsPlaying;
+  if (ttsPlaying) {
+    btn.textContent = '⏸ 일시정지';
+    btn.classList.add('active');
+    setTimeout(() => {
+      if (ttsPlaying) { ttsPlaying = false; btn.textContent = '▶ AI 요약 재생'; btn.classList.remove('active'); }
+    }, 5000);
+  } else {
+    btn.textContent = '▶ AI 요약 재생';
+    btn.classList.remove('active');
+  }
+}
+
+// ── STT ──
+let sttRecording = false;
+function toggleSTT() {
+  const btn = document.getElementById('stt-btn');
+  const status = document.getElementById('stt-status');
+  const result = document.getElementById('stt-result');
+  const actions = document.getElementById('stt-actions');
+  sttRecording = !sttRecording;
+  if (sttRecording) {
+    btn.textContent = '⏹ 녹음 중지';
+    btn.style.background = 'var(--danger)';
+    status.textContent = '🔴 녹음 중... (말씀해 주세요)';
+    result.classList.remove('visible');
+    actions.style.display = 'none';
+  } else {
+    btn.textContent = '🎙 녹음 시작';
+    btn.style.background = '';
+    status.textContent = '변환 완료 — 아래 내용을 확인하고 전달하세요.';
+    result.classList.add('visible');
+    actions.style.display = 'flex';
+  }
+}
+</script>
+
+</body>
+</html>
